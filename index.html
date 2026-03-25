@@ -1,0 +1,141 @@
+<!--
+Copyright (c) 2026 Malik Chandra Pandian T
+Licensed under the MIT License
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#111111">
+    <title>Ride Memories</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏍️</text></svg>">
+    <meta name="description" content="Generate beautiful memories of your rides.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Preload FontAwesome for canvas -->
+    <div style="visibility: hidden; position: absolute; width: 0; height: 0;">
+        <i class="fa-solid fa-motorcycle"></i>
+        <i class="fa-regular fa-calendar-alt"></i>
+        <i class="fa-solid fa-route"></i>
+        <i class="fa-solid fa-mountain"></i>
+    </div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>Ride Route<span>Memory</span></h1>
+            <p>Immortalize your favorite journeys into stunning shareable graphics.</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="glass-panel">
+                    <h2>Ride Details</h2>
+                    <form id="memory-form">
+                        
+                        <div class="form-group">
+                            <label for="image-upload">Favorite Picture</label>
+                            <input type="file" id="image-upload" accept="image/*" required>
+                        </div>
+                        
+                        <!-- Crop Container -->
+                        <div class="crop-container" id="crop-container" style="display: none;">
+                            <img id="crop-image" src="" alt="Crop Preview">
+                        </div>
+                        
+                        <div class="form-group aspect-ratios" style="margin-top: -0.5rem; margin-bottom: 2rem;">
+                            <label>Export Aspect Ratio</label>
+                            <div class="ratio-options">
+                                <label class="ratio-option">
+                                    <input type="radio" name="aspect-ratio" value="9:16" checked>
+                                    <span class="ratio-box story"></span>
+                                    <span>Story (9:16)</span>
+                                </label>
+                                <label class="ratio-option">
+                                    <input type="radio" name="aspect-ratio" value="16:9">
+                                    <span class="ratio-box landscape"></span>
+                                    <span>Landscape (16:9)</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="rider-name">Rider Name</label>
+                            <input type="text" id="rider-name" placeholder="E.g. John Doe" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bike-model">Bike Model</label>
+                            <input type="text" id="bike-model" placeholder="E.g. Royal Enfield Himalayan" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="start-point">Starting Point</label>
+                                <input type="text" id="start-point" placeholder="E.g. New York" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="end-point">Destination</label>
+                                <input type="text" id="end-point" placeholder="E.g. Los Angeles" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="start-date">Start Date</label>
+                                <input type="date" id="start-date" required>
+                                <label class="ratio-option" style="margin-top: 10px;">
+                                    <input type="checkbox" id="one-day-ride" style="width: auto; height: auto;">
+                                    <span style="font-size: 0.9rem; color: var(--text-muted);">One-day ride?</span>
+                                </label>
+                            </div>
+                            <div class="form-group" id="end-date-group">
+                                <label for="end-date">End Date</label>
+                                <input type="date" id="end-date" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="ratio-option" style="margin-bottom: 10px;">
+                                <input type="checkbox" id="show-quote" style="width: auto; height: auto;" checked>
+                                <span style="font-size: 0.9rem; color: var(--text-muted);">Show Quote</span>
+                            </label>
+                            <input type="text" id="custom-quote" placeholder="E.g. Cruising Memories" value="Cruising Memories">
+                        </div>
+
+                        <button type="button" id="generate-btn" class="primary-btn">Generate Memory</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Preview Section -->
+            <section class="preview-section">
+                <div class="glass-panel preview-panel">
+                    <h2>Preview</h2>
+                    <div class="canvas-container">
+                        <canvas id="memory-canvas"></canvas>
+                        <div class="placeholder-text" id="canvas-placeholder">Adjust crop & generate memory</div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; width: 100%;">
+                        <button id="download-btn" class="secondary-btn" disabled style="margin-top: 0;"><i class="fa-solid fa-download"></i> Download</button>
+                        <button id="share-btn" class="primary-btn" disabled style="margin-top: 0;"><i class="fa-brands fa-whatsapp"></i> Share to Apps</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer style="text-align: center; color: var(--text-muted); padding: 2rem 0 1rem; font-size: 0.85rem; opacity: 0.7;">
+            &copy; 2026 Malik Chandra Pandian T. Licensed under the MIT License.
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
